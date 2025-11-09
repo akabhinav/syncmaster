@@ -1,0 +1,138 @@
+spring:
+  application:
+    name: syncmaster
+
+  # Thread configuration for virtual threads
+  threads:
+    virtual:
+      enabled: true
+
+  # Jackson configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+  # Cache configuration
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=10000,expireAfterWrite=600s
+
+# Server configuration
+server:
+  port: 8080
+  compression:
+    enabled: true
+  shutdown: graceful
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus,info
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+
+# Logging configuration
+logging:
+  level:
+    com.syncmaster: INFO
+    org.springframework: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# SyncMaster specific configuration
+syncmaster:
+  # Virtual Thread Sync Engine
+  sync-engine:
+    max-concurrent-jobs: 10000
+    shutdown-timeout-seconds: 30
+    thread-pool-monitor-interval-seconds: 10
+
+  # Checkpoint Manager
+  checkpoint:
+    storage-type: mapdb # file, mapdb, redis
+    storage-path: ./data/checkpoints
+    retention-days: 30
+    cleanup-interval-hours: 24
+
+  # State Manager
+  state:
+    storage-type: mapdb
+    storage-path: ./data/states
+    max-history-per-job: 100
+
+  # Configuration Manager
+  config:
+    storage-path: ./config
+    hot-reload-enabled: true
+    validation-enabled: true
+
+  # Error Handler
+  error:
+    max-retry-attempts: 3
+    initial-backoff-ms: 1000
+    max-backoff-ms: 60000
+    backoff-multiplier: 2.0
+    circuit-breaker-threshold: 5
+    circuit-breaker-timeout-ms: 60000
+    dlq-enabled: true
+    dlq-path: ./data/dlq
+
+  # Metrics
+  metrics:
+    collection-interval-ms: 1000
+    retention-hours: 24
+    export-enabled: true
+
+  # Data Quality
+  quality:
+    validation-enabled: true
+    reconciliation-enabled: true
+    profiling-enabled: true
+    anomaly-detection-enabled: true
+
+  # Scheduler
+  scheduler:
+    thread-pool-size: 10
+    misfire-threshold-ms: 60000
+
+  # JDBC Connectors
+  jdbc:
+    default-batch-size: 1000
+    fetch-size: 1000
+    connection-timeout-ms: 30000
+    query-timeout-seconds: 300
+
+  # File Connectors
+  file:
+    buffer-size: 8192
+    max-file-size-gb: 100
+    temp-directory: ./data/temp
+
+  # REST API Connectors
+  rest:
+    connection-timeout-ms: 30000
+    read-timeout-ms: 60000
+    max-retries: 3
+    rate-limit-enabled: true
+
+  # Kafka Connectors
+  kafka:
+    default-batch-size: 1000
+    max-poll-records: 500
+    session-timeout-ms: 30000
+    enable-auto-commit: false

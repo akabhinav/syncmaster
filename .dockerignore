@@ -1,0 +1,10 @@
+target/
+.git/
+.gitignore
+*.md
+.mvn/wrapper/maven-wrapper.jar
+data/
+logs/
+.DS_Store
+*.iml
+.idea/

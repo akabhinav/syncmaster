@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: syncmaster-test
+
+syncmaster:
+  sync-engine:
+    max-concurrent-jobs: 1000
+    shutdown-timeout-seconds: 5
+
+  checkpoint:
+    storage-type: mapdb
+    storage-path: ./target/test-data/checkpoints
+
+  state:
+    storage-type: mapdb
+    storage-path: ./target/test-data/states
+
+  config:
+    storage-path: ./target/test-config
+
+  error:
+    max-retry-attempts: 3
+    dlq-path: ./target/test-data/dlq
+
+logging:
+  level:
+    com.syncmaster: DEBUG
